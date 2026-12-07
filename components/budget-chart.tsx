@@ -33,7 +33,7 @@ export function BudgetChart({ baris, label }: { baris: Ringkasan["perKategori"];
       {baris.length === 0 ? (
         <p className="flex h-78 items-center justify-center text-sm text-muted-foreground">Belum ada pengeluaran bulan ini.</p>
       ) : (
-        <svg viewBox={`0 0 ${LEBAR} 312`} className="mt-7 w-full text-xs" role="img" aria-label={`Anggaran dan pengeluaran per kategori, ${label}`}>
+        <svg viewBox={`0 0 ${LEBAR} 312`} className="mt-7 w-full overflow-visible text-xs" role="img" aria-label={`Anggaran dan pengeluaran per kategori, ${label}`}>
           {ticks.map((t) => (
             <g key={t}>
               <line x1={KIRI} x2={LEBAR} y1={DASAR - tinggi(t)} y2={DASAR - tinggi(t)} className={t === 0 ? "stroke-foreground" : "stroke-border"} />
