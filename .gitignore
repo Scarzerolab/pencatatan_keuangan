@@ -42,3 +42,14 @@ next-env.d.ts
 
 # real receipts contain names and account numbers
 /reference/receipts/
+
+# keep the credential-free template
+!.env.example
+
+# superpowers plans and specs
+/docs/superpowers/
+
+# playwright
+/.playwright-mcp/
+/test-results/
+/playwright-report/
