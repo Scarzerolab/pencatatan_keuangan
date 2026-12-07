@@ -1,0 +1,25 @@
+Cashier
+"48
+
+KA
+
+I 4
+
+Kasir
+#15FE261 20800000040 4 Guest
+Item Amount
+“3
+DINE-IN (1)
+Cappuccino
+hot
+28,000 x] 28 ,000
+Lemon Tea
+20,000 x1 20 ,000
+Cappuccino
+28,000 x! 28,000
+
+ineral Water
+
+I EA NA
+
+Te
