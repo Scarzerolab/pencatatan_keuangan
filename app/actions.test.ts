@@ -9,7 +9,7 @@ import type { TransaksiInput } from "../lib/validate";
 
 const refresh = mock(() => {});
 mock.module("next/cache", () => ({ refresh }));
-const { hapusTransaksi, simpanTarget, simpanTransaksi } = await import("./actions");
+const { batalkanStruk, hapusTransaksi, simpanTarget, simpanTransaksi } = await import("./actions");
 
 let sah: TransaksiInput;
 beforeEach(async () => {
@@ -136,4 +136,20 @@ test("simpanTarget never throws on a malformed list and only accepts pengeluaran
   for (const target of [null, "x", [null], [{ kategoriId: "1", batasJumlah: 5 }], [{ kategoriId: 999999, batasJumlah: 5 }], [{ kategoriId: gaji.id, batasJumlah: 5 }]])
     expect(await kirimTarget("2026-10", target)).toEqual(gagal);
   expect(await targetOktober()).toEqual([]);
+});
+
+test("batalkanStruk removes an unsaved receipt but keeps a saved one", async () => {
+  const folder = mkdtempSync(join(tmpdir(), "struk-"));
+  const buat = async (nama: string) => {
+    const lokasiFile = join(folder, nama);
+    writeFileSync(lokasiFile, "x");
+    return { lokasiFile, id: await createStruk({ namaFile: nama, tipeFile: "jpg", ukuranByte: 1, lokasiFile }) };
+  };
+  const belum = await buat("belum.jpg");
+  const sudah = await buat("sudah.jpg");
+  await createTransaksi({ ...sah, strukId: sudah.id });
+  await batalkanStruk(belum.id);
+  await batalkanStruk(sudah.id);
+  await batalkanStruk("x" as unknown as number);
+  expect([existsSync(belum.lokasiFile), existsSync(sudah.lokasiFile)]).toEqual([false, true]);
 });

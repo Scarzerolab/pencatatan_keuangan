@@ -4,7 +4,7 @@ import { unlink } from "node:fs/promises";
 import { refresh } from "next/cache";
 import { parseBulan } from "../lib/date";
 import { parseRupiahInput } from "../lib/money";
-import { createTransaksi, deleteTransaksi, getKategori, simpanTargetBulan, updateTransaksi } from "../lib/queries";
+import { createTransaksi, deleteStruk, deleteTransaksi, getKategori, simpanTargetBulan, updateTransaksi } from "../lib/queries";
 import type { ActionResult } from "../lib/types";
 import { validasiTransaksi, type TransaksiInput } from "../lib/validate";
 
@@ -80,4 +80,15 @@ export async function simpanTarget(bulan: string, target: { kategoriId: number; 
   }
   refresh();
   return { ok: true };
+}
+
+export async function batalkanStruk(strukId: number): Promise<void> {
+  const nomor = nomorId(strukId);
+  if (nomor === null) return;
+  try {
+    const berkas = await deleteStruk(nomor);
+    if (berkas) await unlink(berkas.lokasiFile);
+  } catch (galat) {
+    console.error(galat);
+  }
 }
