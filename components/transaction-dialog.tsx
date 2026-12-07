@@ -19,10 +19,10 @@ import type { TransaksiInput } from "@/lib/validate";
 type Errors = Extract<ActionResult, { ok: false }>["errors"];
 type Awal = Partial<TransaksiInput> & { id?: number; jenis?: Jenis };
 
-const kotak = "h-11 border-ring px-3.5 text-sm";
+export const kotak = "h-11 border-ring px-3.5 text-sm";
 const judulIsian = "text-xs font-normal tracking-widest uppercase";
 
-const rapikan = (teks: string) => {
+export const rapikan = (teks: string) => {
   const n = teks.trim() && parseRupiahInput(teks);
   return n ? formatRupiah(n) : teks;
 };
@@ -151,21 +151,28 @@ export function FormTransaksi({ kategori, awal, hariIni, onSelesai }: {
   );
 }
 
+export function KepalaDialog({ judul, keterangan }: { judul: string; keterangan: string }) {
+  return (
+    <div className="px-10 pt-10 pb-8">
+      <DialogTitle className="text-2xl leading-8 font-bold">{judul}</DialogTitle>
+      <DialogDescription className="mt-1">{keterangan}</DialogDescription>
+      <DialogClose className="absolute top-9 right-9 p-1" aria-label="Tutup">
+        <X className="size-6" />
+      </DialogClose>
+    </div>
+  );
+}
+
 export function TransactionDialog({ open, onOpenChange, kategori, awal, mode, hariIni }: {
   open: boolean; onOpenChange(open: boolean): void; kategori: Kategori[]; awal?: Awal; mode: "tambah" | "ubah"; hariIni: string;
 }) {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent showCloseButton={false} className="max-h-dvh w-160 gap-0 overflow-y-auto p-0 sm:max-w-160">
-        <div className="px-10 pt-10 pb-8">
-          <DialogTitle className="text-2xl leading-8 font-bold">{mode === "tambah" ? "Tambah Transaksi" : "Ubah Transaksi"}</DialogTitle>
-          <DialogDescription className="mt-1">
-            {mode === "tambah" ? "Catat pemasukan atau pengeluaran tanpa struk." : "Perbarui data transaksi."}
-          </DialogDescription>
-          <DialogClose className="absolute top-9 right-9 p-1" aria-label="Tutup">
-            <X className="size-6" />
-          </DialogClose>
-        </div>
+        <KepalaDialog
+          judul={mode === "tambah" ? "Tambah Transaksi" : "Ubah Transaksi"}
+          keterangan={mode === "tambah" ? "Catat pemasukan atau pengeluaran tanpa struk." : "Perbarui data transaksi."}
+        />
         <FormTransaksi kategori={kategori} awal={awal} hariIni={hariIni} onSelesai={() => onOpenChange(false)} />
       </DialogContent>
     </Dialog>

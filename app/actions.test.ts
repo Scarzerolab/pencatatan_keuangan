@@ -4,12 +4,12 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { sql } from "drizzle-orm";
 import { db } from "../db";
-import { createStruk, createTransaksi, getKategori, getTransaksiBulan } from "../lib/queries";
+import { createStruk, createTransaksi, getKategori, getTargetBulan, getTransaksiBulan } from "../lib/queries";
 import type { TransaksiInput } from "../lib/validate";
 
 const refresh = mock(() => {});
 mock.module("next/cache", () => ({ refresh }));
-const { hapusTransaksi, simpanTransaksi } = await import("./actions");
+const { hapusTransaksi, simpanTarget, simpanTransaksi } = await import("./actions");
 
 let sah: TransaksiInput;
 beforeEach(async () => {
@@ -89,4 +89,51 @@ test("hapusTransaksi deletes the row and its receipt file", async () => {
 test("hapusTransaksi rejects a bad id", async () => {
   expect(await hapusTransaksi("1; drop table" as unknown as number)).toEqual(
     { ok: false, errors: { form: "Transaksi tidak ditemukan." } });
+});
+
+type Target = Parameters<typeof simpanTarget>[1];
+const kirimTarget = (bulan: unknown, target: unknown) => simpanTarget(bulan as string, target as Target);
+const targetOktober = async () => (await getTargetBulan("2026-10")).map((t) => [t.nama, t.batasJumlah]);
+
+test("simpanTarget saves, clears with null and refreshes", async () => {
+  const [a, b] = await getKategori();
+  expect(await simpanTarget("2026-10", [{ kategoriId: a.id, batasJumlah: 500000 }, { kategoriId: b.id, batasJumlah: null }]))
+    .toEqual({ ok: true });
+  expect(await targetOktober()).toEqual([["Makanan", 500000]]);
+  expect(await simpanTarget("2026-10", [{ kategoriId: a.id, batasJumlah: null }])).toEqual({ ok: true });
+  expect(await targetOktober()).toEqual([]);
+  expect(refresh).toHaveBeenCalledTimes(2);
+});
+
+test("simpanTarget coerces a Rupiah string", async () => {
+  expect(await kirimTarget("2026-10", [{ kategoriId: sah.kategoriId, batasJumlah: "Rp 2.000.000" }])).toEqual({ ok: true });
+  expect(await targetOktober()).toEqual([["Makanan", 2000000]]);
+});
+
+test.each([[0], [-5], [1.5], [Number.NaN], [1_000_000_000_001], ["abc"], [""], [undefined], [{}]])(
+  "simpanTarget rejects amount %p and keeps the stored target", async (batasJumlah) => {
+    await simpanTarget("2026-10", [{ kategoriId: sah.kategoriId!, batasJumlah: 700000 }]);
+    refresh.mockClear();
+    expect(await kirimTarget("2026-10", [{ kategoriId: sah.kategoriId, batasJumlah }]))
+      .toEqual({ ok: false, errors: { form: "Target harus lebih dari 0." } });
+    expect(await targetOktober()).toEqual([["Makanan", 700000]]);
+    expect(refresh).not.toHaveBeenCalled();
+  });
+
+test("simpanTarget saves nothing when one amount is invalid", async () => {
+  const [a, b] = await getKategori();
+  await kirimTarget("2026-10", [{ kategoriId: a.id, batasJumlah: 1000 }, { kategoriId: b.id, batasJumlah: 0 }]);
+  expect(await targetOktober()).toEqual([]);
+});
+
+test.each([["2026-13"], ["abc"], ["0000-01"], [""], [null], [202610]])("simpanTarget rejects bulan %p", async (bulan) => {
+  expect(await kirimTarget(bulan, [])).toEqual({ ok: false, errors: { form: "Bulan tidak valid." } });
+});
+
+test("simpanTarget never throws on a malformed list and only accepts pengeluaran categories", async () => {
+  const gaji = (await getKategori()).find((k) => k.jenis === "pemasukan")!;
+  const gagal = { ok: false, errors: { form: "Target gagal disimpan. Coba lagi." } };
+  for (const target of [null, "x", [null], [{ kategoriId: "1", batasJumlah: 5 }], [{ kategoriId: 999999, batasJumlah: 5 }], [{ kategoriId: gaji.id, batasJumlah: 5 }]])
+    expect(await kirimTarget("2026-10", target)).toEqual(gagal);
+  expect(await targetOktober()).toEqual([]);
 });

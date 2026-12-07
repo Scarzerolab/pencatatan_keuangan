@@ -2,8 +2,9 @@
 
 import { unlink } from "node:fs/promises";
 import { refresh } from "next/cache";
+import { parseBulan } from "../lib/date";
 import { parseRupiahInput } from "../lib/money";
-import { createTransaksi, deleteTransaksi, getKategori, updateTransaksi } from "../lib/queries";
+import { createTransaksi, deleteTransaksi, getKategori, simpanTargetBulan, updateTransaksi } from "../lib/queries";
 import type { ActionResult } from "../lib/types";
 import { validasiTransaksi, type TransaksiInput } from "../lib/validate";
 
@@ -46,6 +47,36 @@ export async function hapusTransaksi(id: number): Promise<ActionResult> {
   } catch (galat) {
     console.error(galat);
     return gagal("Transaksi gagal dihapus. Coba lagi.");
+  }
+  refresh();
+  return { ok: true };
+}
+
+const batas = (v: unknown) => {
+  if (v === null) return null;
+  const n = typeof v === "string" ? parseRupiahInput(v) : v;
+  return typeof n === "number" && Number.isInteger(n) && n > 0 && n <= 1_000_000_000_000 ? n : undefined;
+};
+
+export async function simpanTarget(bulan: string, target: { kategoriId: number; batasJumlah: number | null }[]): Promise<ActionResult> {
+  if (typeof bulan !== "string" || parseBulan(bulan, "") !== bulan || !bulan) return gagal("Bulan tidak valid.");
+  const GAGAL = "Target gagal disimpan. Coba lagi.";
+  if (!Array.isArray(target)) return gagal(GAGAL);
+
+  try {
+    const pengeluaran = new Set((await getKategori()).filter((k) => k.jenis === "pengeluaran").map((k) => k.id));
+    const isian: Parameters<typeof simpanTargetBulan>[1] = [];
+    for (const mentah of target.map((t) => Object(t) as Record<string, unknown>)) {
+      const kategoriId = nomorId(mentah.kategoriId);
+      if (kategoriId === null || !pengeluaran.has(kategoriId)) return gagal(GAGAL);
+      const batasJumlah = batas(mentah.batasJumlah);
+      if (batasJumlah === undefined) return gagal("Target harus lebih dari 0.");
+      isian.push({ kategoriId, batasJumlah });
+    }
+    await simpanTargetBulan(bulan, isian);
+  } catch (galat) {
+    console.error(galat);
+    return gagal(GAGAL);
   }
   refresh();
   return { ok: true };

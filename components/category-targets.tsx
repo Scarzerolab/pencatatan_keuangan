@@ -1,7 +1,9 @@
+import { TargetsDialog } from "@/components/targets-dialog";
 import { formatRupiah } from "@/lib/money";
 import type { Ringkasan } from "@/lib/summary";
+import type { Kategori } from "@/lib/types";
 
-export function CategoryTargets({ baris }: { baris: Ringkasan["perKategori"] }) {
+export function CategoryTargets({ baris, kategori, bulan }: { baris: Ringkasan["perKategori"]; kategori: Kategori[]; bulan: string }) {
   return (
     <section className="border px-8 pt-7 pb-4">
       <div className="flex items-start justify-between">
@@ -9,7 +11,7 @@ export function CategoryTargets({ baris }: { baris: Ringkasan["perKategori"] }) 
           <h2 className="text-xl font-bold">Pengeluaran per Kategori</h2>
           <p className="text-sm text-muted-foreground">Realisasi terhadap target pengeluaran</p>
         </div>
-        <button type="button" className="text-sm font-semibold underline underline-offset-4">Atur Target</button>
+        <TargetsDialog baris={baris} kategori={kategori} bulan={bulan} />
       </div>
       {baris.length === 0 ? (
         <p className="mt-16 text-center text-sm text-muted-foreground">Belum ada pengeluaran bulan ini.</p>

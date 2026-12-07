@@ -30,7 +30,7 @@ async function Dashboard({ searchParams }: Pick<PageProps<"/">, "searchParams">)
         <CashFlow ringkasan={ringkasan} />
         <div className="mt-6 grid min-h-112 grid-cols-[784fr_472fr] gap-6">
           <BudgetChart baris={ringkasan.perKategori} label={label} />
-          <CategoryTargets baris={ringkasan.perKategori} />
+          <CategoryTargets baris={ringkasan.perKategori} kategori={kategori} bulan={bulan} />
         </div>
         <TransactionsTable transaksi={transaksi} bulan={bulan} tampil={tampil} kategori={kategori} hariIni={hariIni} />
       </main>
