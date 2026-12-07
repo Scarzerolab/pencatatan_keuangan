@@ -1,0 +1,1 @@
+CREATE DATABASE pencatatan_keuangan_test;
