@@ -51,8 +51,9 @@ export const createTransaksi = (input: TransaksiInput): Promise<number> =>
     return id;
   });
 
-export async function updateTransaksi(id: number, input: TransaksiInput): Promise<void> {
-  await db.update(transaksi).set(isian(input)).where(eq(transaksi.id, id));
+export async function updateTransaksi(id: number, input: TransaksiInput): Promise<boolean> {
+  const rows = await db.update(transaksi).set(isian(input)).where(eq(transaksi.id, id)).returning({ id: transaksi.id });
+  return rows.length > 0;
 }
 
 export const deleteTransaksi = (id: number): Promise<{ lokasiFile: string | null }> =>

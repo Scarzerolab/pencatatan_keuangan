@@ -1,13 +1,15 @@
-import { Ellipsis } from "lucide-react";
 import Link from "next/link";
+import { MenuBaris } from "@/components/transaction-dialog";
 import { Button } from "@/components/ui/button";
 import { formatTanggal, labelBulan } from "@/lib/date";
 import { formatBertanda } from "@/lib/money";
-import type { Transaksi } from "@/lib/types";
+import type { Kategori, Transaksi } from "@/lib/types";
 
 const kolom = [["Tanggal", "w-35"], ["Keterangan", "w-105"], ["Kategori", "w-50"], ["Jenis", ""], ["Jumlah", "w-50 text-right"]];
 
-export function TransactionsTable({ transaksi, bulan, tampil }: { transaksi: Transaksi[]; bulan: string; tampil: number }) {
+export function TransactionsTable({ transaksi, bulan, tampil, kategori, hariIni }: {
+  transaksi: Transaksi[]; bulan: string; tampil: number; kategori: Kategori[]; hariIni: string;
+}) {
   const baris = transaksi.slice(0, tampil);
   return (
     <section className="mt-12">
@@ -42,9 +44,7 @@ export function TransactionsTable({ transaksi, bulan, tampil }: { transaksi: Tra
                 </td>
                 <td className={`text-right font-semibold ${masuk ? "text-positive" : ""}`}>{formatBertanda(t.jumlah, t.jenis)}</td>
                 <td className="text-right">
-                  <Button variant="ghost" size="icon" aria-label={`Aksi untuk ${t.keterangan}`}>
-                    <Ellipsis />
-                  </Button>
+                  <MenuBaris transaksi={t} kategori={kategori} hariIni={hariIni} />
                 </td>
               </tr>
             );

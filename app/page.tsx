@@ -6,7 +6,7 @@ import { CategoryTargets } from "@/components/category-targets";
 import { Header } from "@/components/header";
 import { TransactionsTable } from "@/components/transactions-table";
 import { hariIniWIB, labelBulan, parseBulan, parseTampil } from "@/lib/date";
-import { getTargetBulan, getTransaksiBulan } from "@/lib/queries";
+import { getKategori, getTargetBulan, getTransaksiBulan } from "@/lib/queries";
 import { buildRingkasan } from "@/lib/summary";
 
 const satu = (nilai: string | string[] | undefined) => (typeof nilai === "string" ? nilai : undefined);
@@ -17,13 +17,13 @@ async function Dashboard({ searchParams }: Pick<PageProps<"/">, "searchParams">)
   const hariIni = hariIniWIB();
   const bulan = parseBulan(satu(params.bulan), hariIni);
   const tampil = parseTampil(satu(params.tampil));
-  const [transaksi, target] = await Promise.all([getTransaksiBulan(bulan), getTargetBulan(bulan)]);
+  const [transaksi, target, kategori] = await Promise.all([getTransaksiBulan(bulan), getTargetBulan(bulan), getKategori()]);
   const ringkasan = buildRingkasan(transaksi, target);
   const label = labelBulan(bulan);
 
   return (
     <>
-      <Header bulan={bulan} hariIni={hariIni} />
+      <Header bulan={bulan} hariIni={hariIni} kategori={kategori} />
       <main className="mx-auto w-7xl pt-12 pb-16">
         <p className="text-xs tracking-widest text-muted-foreground uppercase">Ringkasan bulanan</p>
         <h1 className="mt-2 text-4xl font-bold tracking-tight">{label}</h1>
@@ -32,7 +32,7 @@ async function Dashboard({ searchParams }: Pick<PageProps<"/">, "searchParams">)
           <BudgetChart baris={ringkasan.perKategori} label={label} />
           <CategoryTargets baris={ringkasan.perKategori} />
         </div>
-        <TransactionsTable transaksi={transaksi} bulan={bulan} tampil={tampil} />
+        <TransactionsTable transaksi={transaksi} bulan={bulan} tampil={tampil} kategori={kategori} hariIni={hariIni} />
       </main>
     </>
   );
