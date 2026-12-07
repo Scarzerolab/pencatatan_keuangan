@@ -4,6 +4,7 @@ import { BudgetChart } from "@/components/budget-chart";
 import { CashFlow } from "@/components/cash-flow";
 import { CategoryTargets } from "@/components/category-targets";
 import { Header } from "@/components/header";
+import { ReceiptUpload } from "@/components/receipt-upload";
 import { TransactionsTable } from "@/components/transactions-table";
 import { hariIniWIB, labelBulan, parseBulan, parseTampil } from "@/lib/date";
 import { getKategori, getTargetBulan, getTransaksiBulan } from "@/lib/queries";
@@ -32,7 +33,9 @@ async function Dashboard({ searchParams }: Pick<PageProps<"/">, "searchParams">)
           <BudgetChart baris={ringkasan.perKategori} label={label} />
           <CategoryTargets baris={ringkasan.perKategori} kategori={kategori} bulan={bulan} />
         </div>
-        <TransactionsTable transaksi={transaksi} bulan={bulan} tampil={tampil} kategori={kategori} hariIni={hariIni} />
+        <TransactionsTable transaksi={transaksi} bulan={bulan} tampil={tampil} kategori={kategori} hariIni={hariIni}>
+          <ReceiptUpload kategori={kategori} hariIni={hariIni} />
+        </TransactionsTable>
       </main>
     </>
   );

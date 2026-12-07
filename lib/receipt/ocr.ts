@@ -3,22 +3,9 @@ import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import sharp, { type Sharp } from "sharp";
+import type { Tipe } from "./unggah";
 
-type Tipe = "jpg" | "png" | "pdf";
-
-const JENIS_BERKAS: Record<string, [Tipe, string]> = {
-  jpg: ["jpg", "image/jpeg"], jpeg: ["jpg", "image/jpeg"], png: ["png", "image/png"], pdf: ["pdf", "application/pdf"],
-};
-export const MAKS_BYTE = 10 * 1024 * 1024;
-export const PESAN_FORMAT = "Format tidak didukung. Gunakan JPG, PNG, atau PDF.";
-export const PESAN_UKURAN = "Ukuran berkas melebihi 10 MB.";
-
-export function validasiUnggahan(f: { name: string; type: string; size: number }): { tipe: Tipe } | { pesan: string } {
-  const [tipe, mime] = JENIS_BERKAS[/\.([a-z]+)$/i.exec(f.name)?.[1].toLowerCase() ?? ""] ?? [];
-  if (!tipe || f.type !== mime) return { pesan: PESAN_FORMAT };
-  if (f.size > MAKS_BYTE) return { pesan: PESAN_UKURAN };
-  return { tipe };
-}
+export { MAKS_BYTE, PESAN_FORMAT, PESAN_UKURAN, validasiUnggahan } from "./unggah";
 
 export const OCR_PASSES = [
   { prep: "gray", psm: 4 }, { prep: "raw", psm: 6 }, { prep: "clahe", psm: 6 }, { prep: "gray", psm: 6 },

@@ -43,8 +43,8 @@ const tandai = (id: string, error?: string) => ({
   "aria-describedby": error ? `${id}-error` : undefined,
 });
 
-export function FormTransaksi({ kategori, awal, hariIni, onSelesai }: {
-  kategori: Kategori[]; awal?: Awal; hariIni: string; onSelesai: () => void;
+export function FormTransaksi({ kategori, awal, hariIni, onSelesai, struk, peringatanJumlah }: {
+  kategori: Kategori[]; awal?: Awal; hariIni: string; onSelesai: () => void; struk?: boolean; peringatanJumlah?: string;
 }) {
   const [jenis, setJenis] = useState<Jenis>(awal?.jenis ?? "pengeluaran");
   const [tanggal, setTanggal] = useState(awal?.tanggal ?? hariIni);
@@ -80,68 +80,93 @@ export function FormTransaksi({ kategori, awal, hariIni, onSelesai }: {
     });
   }
 
+  const errorJumlah = errors.jumlah ?? peringatanJumlah;
+
+  const isianJenis = (
+    <div className="grid content-start gap-2">
+      <span id="jenis" className={judulIsian}>Jenis</span>
+      <div role="group" aria-labelledby="jenis" className="grid grid-cols-2 border border-foreground">
+        {(["pengeluaran", "pemasukan"] as const).map((pilihan) => (
+          <button
+            key={pilihan}
+            type="button"
+            aria-pressed={jenis === pilihan}
+            onClick={() => pilihJenis(pilihan)}
+            className="h-[42px] text-sm capitalize aria-pressed:bg-foreground aria-pressed:font-semibold aria-pressed:text-background"
+          >
+            {pilihan}
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+  const isianTanggalJumlah = (
+    <div className="grid grid-cols-2 gap-5">
+      <Isian id="tanggal" label="Tanggal" error={errors.tanggal}>
+        <Input {...tandai("tanggal", errors.tanggal)} type="date" value={tanggal} onChange={(e) => setTanggal(e.target.value)} className={kotak} />
+      </Isian>
+      <Isian id="jumlah" label="Jumlah" error={errorJumlah}>
+        <Input
+          {...tandai("jumlah", errorJumlah)}
+          inputMode="numeric"
+          autoComplete="off"
+          placeholder="Rp 0"
+          value={jumlah}
+          onChange={(e) => setJumlah(e.target.value)}
+          onBlur={() => setJumlah(rapikan(jumlah))}
+          className={kotak}
+        />
+      </Isian>
+    </div>
+  );
+  const isianKeterangan = (
+    <Isian id="keterangan" label="Keterangan" error={errors.keterangan}>
+      <Input
+        {...tandai("keterangan", errors.keterangan)}
+        autoComplete="off"
+        placeholder="Contoh: makan siang, gaji, bensin"
+        value={keterangan}
+        onChange={(e) => setKeterangan(e.target.value)}
+        className={kotak}
+      />
+    </Isian>
+  );
+  const isianKategori = (
+    <Isian id="kategori" label="Kategori" error={errors.kategoriId}>
+      <Select value={kategoriId} onValueChange={setKategoriId}>
+        <SelectTrigger {...tandai("kategori", errors.kategoriId)} className={`${kotak} w-full data-[size=default]:h-11`}>
+          <SelectValue placeholder="Pilih kategori" />
+        </SelectTrigger>
+        <SelectContent position="popper">
+          {kategori.filter((k) => k.jenis === jenis).map((k) => (
+            <SelectItem key={k.id} value={String(k.id)} className="py-2">{k.nama}</SelectItem>
+          ))}
+        </SelectContent>
+      </Select>
+      {!struk && <p className="text-xs text-muted-foreground">Daftar kategori menyesuaikan jenis yang dipilih.</p>}
+    </Isian>
+  );
+
   return (
-    <form onSubmit={simpan} noValidate>
-      <div className="grid gap-6 px-10 pb-10">
-        <div className="grid gap-2">
-          <span id="jenis" className={`${judulIsian} leading-none`}>Jenis</span>
-          <div role="group" aria-labelledby="jenis" className="grid grid-cols-2 border border-foreground">
-            {(["pengeluaran", "pemasukan"] as const).map((pilihan) => (
-              <button
-                key={pilihan}
-                type="button"
-                aria-pressed={jenis === pilihan}
-                onClick={() => pilihJenis(pilihan)}
-                className="h-[42px] text-sm capitalize aria-pressed:bg-foreground aria-pressed:font-semibold aria-pressed:text-background"
-              >
-                {pilihan}
-              </button>
-            ))}
-          </div>
-        </div>
-        <div className="grid grid-cols-2 gap-5">
-          <Isian id="tanggal" label="Tanggal" error={errors.tanggal}>
-            <Input {...tandai("tanggal", errors.tanggal)} type="date" value={tanggal} onChange={(e) => setTanggal(e.target.value)} className={kotak} />
-          </Isian>
-          <Isian id="jumlah" label="Jumlah" error={errors.jumlah}>
-            <Input
-              {...tandai("jumlah", errors.jumlah)}
-              inputMode="numeric"
-              autoComplete="off"
-              placeholder="Rp 0"
-              value={jumlah}
-              onChange={(e) => setJumlah(e.target.value)}
-              onBlur={() => setJumlah(rapikan(jumlah))}
-              className={kotak}
-            />
-          </Isian>
-        </div>
-        <Isian id="keterangan" label="Keterangan" error={errors.keterangan}>
-          <Input
-            {...tandai("keterangan", errors.keterangan)}
-            autoComplete="off"
-            placeholder="Contoh: makan siang, gaji, bensin"
-            value={keterangan}
-            onChange={(e) => setKeterangan(e.target.value)}
-            className={kotak}
-          />
-        </Isian>
-        <Isian id="kategori" label="Kategori" error={errors.kategoriId}>
-          <Select value={kategoriId} onValueChange={setKategoriId}>
-            <SelectTrigger {...tandai("kategori", errors.kategoriId)} className={`${kotak} w-full data-[size=default]:h-11`}>
-              <SelectValue placeholder="Pilih kategori" />
-            </SelectTrigger>
-            <SelectContent position="popper">
-              {kategori.filter((k) => k.jenis === jenis).map((k) => (
-                <SelectItem key={k.id} value={String(k.id)} className="py-2">{k.nama}</SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-          <p className="text-xs text-muted-foreground">Daftar kategori menyesuaikan jenis yang dipilih.</p>
-        </Isian>
+    <form onSubmit={simpan} noValidate className="flex flex-1 flex-col">
+      <div className={struk ? "grid gap-6" : "grid gap-6 px-10 pb-10"}>
+        {struk ? (
+          <>
+            {isianTanggalJumlah}
+            {isianKeterangan}
+            <div className="grid grid-cols-2 gap-5">{isianKategori}{isianJenis}</div>
+          </>
+        ) : (
+          <>
+            {isianJenis}
+            {isianTanggalJumlah}
+            {isianKeterangan}
+            {isianKategori}
+          </>
+        )}
         {errors.form && <p role="alert" className="text-sm text-destructive">{errors.form}</p>}
       </div>
-      <div className="flex justify-end gap-3 border-t px-10 py-8">
+      <div className={struk ? "mt-auto flex justify-end gap-3 pt-6" : "flex justify-end gap-3 border-t px-10 py-8"}>
         <DialogClose asChild>
           <Button type="button" variant="outline" className="w-30">Batal</Button>
         </DialogClose>
@@ -151,14 +176,18 @@ export function FormTransaksi({ kategori, awal, hariIni, onSelesai }: {
   );
 }
 
-export function KepalaDialog({ judul, keterangan }: { judul: string; keterangan: string }) {
+export function KepalaDialog({ judul, keterangan, className = "pb-8", tanpaTutup }: {
+  judul: string; keterangan: string; className?: string; tanpaTutup?: boolean;
+}) {
   return (
-    <div className="px-10 pt-10 pb-8">
+    <div className={`px-10 pt-10 ${className}`}>
       <DialogTitle className="text-2xl leading-8 font-bold">{judul}</DialogTitle>
       <DialogDescription className="mt-1">{keterangan}</DialogDescription>
-      <DialogClose className="absolute top-9 right-9 p-1" aria-label="Tutup">
-        <X className="size-6" />
-      </DialogClose>
+      {!tanpaTutup && (
+        <DialogClose className="absolute top-9 right-9 p-1" aria-label="Tutup">
+          <X className="size-6" />
+        </DialogClose>
+      )}
     </div>
   );
 }

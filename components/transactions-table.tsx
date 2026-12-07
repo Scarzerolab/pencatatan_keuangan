@@ -1,4 +1,5 @@
 import Link from "next/link";
+import type { ReactNode } from "react";
 import { MenuBaris } from "@/components/transaction-dialog";
 import { Button } from "@/components/ui/button";
 import { formatTanggal, labelBulan } from "@/lib/date";
@@ -7,14 +8,15 @@ import type { Kategori, Transaksi } from "@/lib/types";
 
 const kolom = [["Tanggal", "w-35"], ["Keterangan", "w-105"], ["Kategori", "w-50"], ["Jenis", ""], ["Jumlah", "w-50 text-right"]];
 
-export function TransactionsTable({ transaksi, bulan, tampil, kategori, hariIni }: {
-  transaksi: Transaksi[]; bulan: string; tampil: number; kategori: Kategori[]; hariIni: string;
+export function TransactionsTable({ transaksi, bulan, tampil, kategori, hariIni, children }: {
+  transaksi: Transaksi[]; bulan: string; tampil: number; kategori: Kategori[]; hariIni: string; children?: ReactNode;
 }) {
   const baris = transaksi.slice(0, tampil);
   return (
     <section className="mt-12">
       <h2 className="text-2xl font-bold">Transaksi</h2>
       <p className="mt-1 text-sm text-muted-foreground">{labelBulan(bulan)}, terbaru di atas</p>
+      {children}
       <table className="mt-12 w-full table-fixed text-sm">
         <thead>
           <tr className="border-b border-foreground">

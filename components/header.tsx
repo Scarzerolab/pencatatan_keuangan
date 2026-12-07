@@ -1,6 +1,6 @@
 import { MonthPicker } from "@/components/month-picker";
+import { UnggahStruk } from "@/components/receipt-upload";
 import { TambahManual } from "@/components/transaction-dialog";
-import { Button } from "@/components/ui/button";
 import type { Kategori } from "@/lib/types";
 
 export function Header({ bulan, hariIni, kategori }: { bulan: string; hariIni: string; kategori: Kategori[] }) {
@@ -11,7 +11,7 @@ export function Header({ bulan, hariIni, kategori }: { bulan: string; hariIni: s
         <div className="flex gap-3">
           <MonthPicker bulan={bulan} hariIni={hariIni} />
           <TambahManual kategori={kategori} hariIni={hariIni} />
-          <Button id="unggah-struk">Unggah Struk</Button>
+          <UnggahStruk />
         </div>
       </div>
     </header>
