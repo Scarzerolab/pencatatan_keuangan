@@ -31,3 +31,34 @@ Receipts are read on the server, inside the Docker image, by Tesseract. No cloud
 3. **Read**: Tesseract (`ind+eng`) runs four passes over these versions with different page layouts. Progress streams back to the "Membaca Struk" screen.
 4. **Parse**: a rule-based parser finds the total, date and merchant in each pass, then takes a vote. When the passes disagree on the amount, it is flagged for the user to check. The category is a guess based on the merchant.
 5. **Review**: the "Periksa Struk" dialog shows the receipt next to the fields it read. Nothing is saved until the user confirms.
+
+## Running the App
+
+You only need [Docker](https://www.docker.com/products/docker-desktop/). Run these commands from the project folder.
+
+1. Create your `.env` file from the example:
+
+   ```bash
+   cp .env.example .env
+   ```
+
+   Open `.env` and replace `change-me` with a password of your own. Change it in all three places it appears.
+
+2. Build and start the app and the database:
+
+   ```bash
+   docker compose up -d --build
+   ```
+
+3. Open http://localhost:3000.
+
+The database is set up automatically each time the app starts.
+
+| What | Command |
+|---|---|
+| Stop the app (data is kept) | `docker compose down` |
+| Start again without rebuilding | `docker compose up -d` |
+| Rebuild after changing code | `docker compose up -d --build` |
+| See the app's logs | `docker compose logs -f app` |
+| Load the October 2026 sample data (only if October is empty) | `docker compose exec app bun db/demo.ts` |
+| Delete all data, including receipts (cannot be undone) | `docker compose down -v` |
